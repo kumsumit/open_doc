@@ -790,6 +790,32 @@ Second page content.
     expect(find.text('Contract'), findsOneWidget);
   });
 
+  testWidgets('view mode exposes a Save button after entering edit mode', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      const MaterialApp(home: DocumentStudio(mode: OpenDocMode.view)),
+    );
+
+    expect(find.widgetWithText(FilledButton, 'Edit'), findsOneWidget);
+    expect(find.widgetWithText(OutlinedButton, 'Save'), findsNothing);
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Edit'));
+    await tester.pump();
+
+    expect(find.widgetWithText(OutlinedButton, 'Save'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Save'));
+    await tester.pump();
+
+    expect(find.text('Saved'), findsOneWidget);
+  });
+
   testWidgets('ribbon formatting applies to selected OpenXML text', (
     tester,
   ) async {

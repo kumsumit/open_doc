@@ -4,6 +4,20 @@ import 'package:flutter/material.dart';
 
 import 'common_controls.dart';
 
+enum _TopBarMenuAction {
+  newDocument,
+  autosave,
+  templates,
+  duplicate,
+  copy,
+  share,
+  history,
+  import,
+  export,
+  toolbarLayout,
+  focus,
+}
+
 class TopBar extends StatelessWidget {
   const TopBar({
     super.key,
@@ -47,6 +61,33 @@ class TopBar extends StatelessWidget {
   final VoidCallback onExport;
   final VoidCallback onToggleFocus;
 
+  void _handleMenuAction(_TopBarMenuAction action) {
+    switch (action) {
+      case _TopBarMenuAction.newDocument:
+        onNew();
+      case _TopBarMenuAction.autosave:
+        onAutosave();
+      case _TopBarMenuAction.templates:
+        onTemplates();
+      case _TopBarMenuAction.duplicate:
+        onDuplicate();
+      case _TopBarMenuAction.copy:
+        onCopy();
+      case _TopBarMenuAction.share:
+        onShare();
+      case _TopBarMenuAction.history:
+        onHistory();
+      case _TopBarMenuAction.import:
+        onImport();
+      case _TopBarMenuAction.export:
+        onExport();
+      case _TopBarMenuAction.toolbarLayout:
+        onToolbarLayout();
+      case _TopBarMenuAction.focus:
+        onToggleFocus();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -58,40 +99,36 @@ class TopBar extends StatelessWidget {
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final compact = constraints.maxWidth < 520;
+          final compact = constraints.maxWidth < 600;
+          final wide = constraints.maxWidth >= 1180;
           return Row(
             children: [
               Container(
-                width: 38,
-                height: 38,
+                width: compact ? 34 : 38,
+                height: compact ? 34 : 38,
                 decoration: BoxDecoration(
                   color: const Color(0xff2563eb),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: const Icon(Icons.article_outlined, color: Colors.white),
               ),
-              const SizedBox(width: 12),
-              Flexible(
-                flex: compact ? 2 : 0,
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: compact ? 128 : 240,
-                    minWidth: compact ? 88 : 180,
+              SizedBox(width: compact ? 8 : 12),
+              Expanded(
+                child: TextField(
+                  controller: titleController,
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontSize: compact ? 16 : 18,
+                    fontWeight: FontWeight.w700,
                   ),
-                  child: TextField(
-                    controller: titleController,
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                    ),
-                    decoration: const InputDecoration(
-                      border: InputBorder.none,
-                      isDense: true,
-                    ),
+                  decoration: const InputDecoration(
+                    border: InputBorder.none,
+                    isDense: true,
+                    contentPadding: EdgeInsets.symmetric(vertical: 8),
                   ),
                 ),
               ),
-              if (!compact) ...[
+              if (wide) ...[
                 const SizedBox(width: 8),
                 Container(
                   padding: const EdgeInsets.symmetric(
@@ -121,101 +158,154 @@ class TopBar extends StatelessWidget {
                   ),
                 ),
               ],
-              const SizedBox(width: 8),
-              Expanded(
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  reverse: true,
-                  child: Row(
-                    children: [
-                      IconAction(
-                        icon: Icons.note_add_outlined,
-                        label: 'New',
-                        onTap: onNew,
-                      ),
-                      IconAction(
-                        icon: Icons.save_outlined,
-                        label: 'Save',
-                        onTap: onSave,
-                      ),
-                      IconAction(
-                        icon: autosaveEnabled
-                            ? Icons.timer_outlined
-                            : Icons.timer_off_outlined,
-                        label: autosaveEnabled
-                            ? 'Autosave ($autosaveLabel)'
-                            : 'Autosave off',
-                        onTap: onAutosave,
-                      ),
-                      IconAction(
-                        icon: Icons.dashboard_customize_outlined,
-                        label: 'Templates',
-                        onTap: onTemplates,
-                      ),
-                      IconAction(
-                        icon: Icons.file_copy_outlined,
-                        label: 'Duplicate document',
-                        onTap: onDuplicate,
-                      ),
-                      IconAction(
-                        icon: Icons.content_copy_outlined,
-                        label: 'Copy text to clipboard',
-                        onTap: onCopy,
-                      ),
-                      IconAction(
-                        icon: Icons.group_add_outlined,
-                        label: 'Share',
-                        onTap: onShare,
-                      ),
-                      IconAction(
-                        icon: Icons.history_outlined,
-                        label: 'Versions',
-                        onTap: onHistory,
-                      ),
-                      if (compact) ...[
-                        IconAction(
-                          icon: Icons.upload_file_outlined,
-                          label: 'Import',
-                          onTap: onImport,
-                        ),
-                        IconAction(
-                          icon: Icons.ios_share_outlined,
-                          label: 'Export',
-                          onTap: onExport,
-                        ),
-                      ] else ...[
-                        TopBarCommand(
-                          icon: Icons.upload_file_outlined,
-                          label: 'Import',
-                          onTap: onImport,
-                        ),
-                        const SizedBox(width: 8),
-                        TopBarCommand(
-                          icon: Icons.ios_share_outlined,
-                          label: 'Export',
-                          onTap: onExport,
-                          filled: true,
-                        ),
-                      ],
-                      IconAction(
-                        icon: Icons.view_compact_outlined,
-                        label: 'Toolbar layout',
-                        onTap: onToolbarLayout,
-                      ),
-                      IconAction(
-                        icon: focusMode
-                            ? Icons.fullscreen_exit_outlined
-                            : Icons.fullscreen_outlined,
-                        label: focusMode ? 'Exit focus' : 'Focus',
-                        onTap: onToggleFocus,
-                      ),
-                    ],
-                  ),
+              const SizedBox(width: 12),
+              if (wide) ...[
+                IconAction(
+                  icon: Icons.note_add_outlined,
+                  label: 'New',
+                  onTap: onNew,
                 ),
+                IconAction(
+                  icon: autosaveEnabled
+                      ? Icons.timer_outlined
+                      : Icons.timer_off_outlined,
+                  label: autosaveEnabled
+                      ? 'Autosave ($autosaveLabel)'
+                      : 'Autosave off',
+                  onTap: onAutosave,
+                ),
+                IconAction(
+                  icon: Icons.group_add_outlined,
+                  label: 'Share',
+                  onTap: onShare,
+                ),
+                IconAction(
+                  icon: Icons.history_outlined,
+                  label: 'Versions',
+                  onTap: onHistory,
+                ),
+              ],
+              if (compact)
+                IconAction(
+                  icon: Icons.save_outlined,
+                  label: 'Save',
+                  onTap: onSave,
+                )
+              else ...[
+                TopBarCommand(
+                  icon: Icons.save_outlined,
+                  label: 'Save',
+                  onTap: onSave,
+                  filled: !saved,
+                ),
+                const SizedBox(width: 8),
+                if (wide) ...[
+                  TopBarCommand(
+                    icon: Icons.upload_file_outlined,
+                    label: 'Import',
+                    onTap: onImport,
+                  ),
+                  const SizedBox(width: 8),
+                ],
+                TopBarCommand(
+                  icon: Icons.ios_share_outlined,
+                  label: 'Export',
+                  onTap: onExport,
+                  filled: true,
+                ),
+                const SizedBox(width: 4),
+              ],
+              PopupMenuButton<_TopBarMenuAction>(
+                tooltip: 'More actions',
+                onSelected: _handleMenuAction,
+                icon: const Icon(Icons.more_vert),
+                itemBuilder: (context) => [
+                  if (!wide) ...[
+                    _menuItem(
+                      _TopBarMenuAction.newDocument,
+                      Icons.note_add_outlined,
+                      'New document',
+                    ),
+                    _menuItem(
+                      _TopBarMenuAction.import,
+                      Icons.upload_file_outlined,
+                      'Import',
+                    ),
+                    if (compact)
+                      _menuItem(
+                        _TopBarMenuAction.export,
+                        Icons.ios_share_outlined,
+                        'Export',
+                      ),
+                    _menuItem(
+                      _TopBarMenuAction.share,
+                      Icons.group_add_outlined,
+                      'Share',
+                    ),
+                    _menuItem(
+                      _TopBarMenuAction.history,
+                      Icons.history_outlined,
+                      'Version history',
+                    ),
+                  ],
+                  _menuItem(
+                    _TopBarMenuAction.autosave,
+                    autosaveEnabled
+                        ? Icons.timer_outlined
+                        : Icons.timer_off_outlined,
+                    autosaveEnabled
+                        ? 'Autosave: $autosaveLabel'
+                        : 'Autosave off',
+                  ),
+                  _menuItem(
+                    _TopBarMenuAction.templates,
+                    Icons.dashboard_customize_outlined,
+                    'Templates',
+                  ),
+                  _menuItem(
+                    _TopBarMenuAction.duplicate,
+                    Icons.file_copy_outlined,
+                    'Duplicate document',
+                  ),
+                  _menuItem(
+                    _TopBarMenuAction.copy,
+                    Icons.content_copy_outlined,
+                    'Copy text',
+                  ),
+                  _menuItem(
+                    _TopBarMenuAction.toolbarLayout,
+                    Icons.view_compact_outlined,
+                    'Toolbar layout',
+                  ),
+                  _menuItem(
+                    _TopBarMenuAction.focus,
+                    focusMode
+                        ? Icons.fullscreen_exit_outlined
+                        : Icons.fullscreen_outlined,
+                    focusMode ? 'Exit focus mode' : 'Focus mode',
+                  ),
+                ],
               ),
             ],
           );
         },
+      ),
+    );
+  }
+
+  PopupMenuItem<_TopBarMenuAction> _menuItem(
+    _TopBarMenuAction value,
+    IconData icon,
+    String label,
+  ) {
+    return PopupMenuItem<_TopBarMenuAction>(
+      value: value,
+      child: Row(
+        children: [
+          Icon(icon, size: 19),
+          const SizedBox(width: 12),
+          Text(label),
+        ],
       ),
     );
   }

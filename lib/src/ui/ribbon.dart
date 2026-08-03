@@ -302,7 +302,9 @@ class Ribbon extends StatelessWidget {
       color: const Color(0xfffbfcfe),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final compact = constraints.maxWidth < 640;
+          // The full ribbon needs desktop-scale room. At tablet and narrow
+          // desktop widths it otherwise becomes a tall strip of clipped icons.
+          final compact = constraints.maxWidth < 900;
           final groups = <Widget>[
                 RibbonGroup(
                   label: 'Document',
@@ -998,7 +1000,7 @@ class Ribbon extends StatelessWidget {
             height: 64,
             padding: EdgeInsets.symmetric(
               horizontal: horizontalPad,
-              vertical: 8,
+              vertical: 4,
             ),
             decoration: const BoxDecoration(
               border: Border(bottom: BorderSide(color: Color(0xffdbe3ef))),
@@ -1007,6 +1009,22 @@ class Ribbon extends StatelessWidget {
           ),
         );
       case ToolbarLayout.singleRow:
+        if (compact) {
+          return RibbonGroupLabels(
+            visible: false,
+            child: Container(
+              height: 64,
+              padding: EdgeInsets.symmetric(
+                horizontal: horizontalPad,
+                vertical: 4,
+              ),
+              decoration: const BoxDecoration(
+                border: Border(bottom: BorderSide(color: Color(0xffdbe3ef))),
+              ),
+              child: scrollingRow(groups),
+            ),
+          );
+        }
         return Container(
           height: 112,
           padding: EdgeInsets.fromLTRB(

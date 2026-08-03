@@ -172,7 +172,7 @@ class _TabStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 38,
+      height: 44,
       decoration: const BoxDecoration(
         color: Color(0xffe9eff7),
         border: Border(bottom: BorderSide(color: Color(0xffd6dee9))),
@@ -185,7 +185,7 @@ class _TabStrip extends StatelessWidget {
           final isActive = index == activeIndex;
           final canClose = tabs.length > 1;
           return Padding(
-            padding: const EdgeInsets.only(right: 4, top: 6, bottom: 4),
+            padding: const EdgeInsets.only(right: 4, top: 4),
             child: Material(
               color: isActive ? Colors.white : const Color(0xffdfe7f1),
               borderRadius: const BorderRadius.vertical(top: Radius.circular(6)),
