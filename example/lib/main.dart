@@ -42,13 +42,21 @@ class _PickerScreenState extends State<_PickerScreen> {
   OpenDocMode _mode = OpenDocMode.view;
 
   Future<void> _pick() async {
-    final result = await FilePicker.pickFiles(
+    final picked = await FilePicker.pickFile(
       type: FileType.custom,
       allowedExtensions: const [
-        'docx', 'txt', 'md', 'markdown', 'rtf', 'html', 'htm', 'csv', 'odoc',
+        'docx',
+        'txt',
+        'md',
+        'markdown',
+        'rtf',
+        'html',
+        'htm',
+        'csv',
+        'odoc',
       ],
     );
-    final path = result?.files.single.path;
+    final path = picked?.path;
     if (path != null) {
       setState(() => _path = path);
     }

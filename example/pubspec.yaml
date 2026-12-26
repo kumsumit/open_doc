@@ -13,7 +13,7 @@ dependencies:
   open_doc:
     path: ../
   file_picker:
-    git: "https://github.com/sumitsharansatsangi/flutter_file_picker.git"
+    git: "https://github.com/kumsumit/flutter_file_picker.git"
 
 dev_dependencies:
   flutter_test:

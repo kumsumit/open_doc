@@ -35,7 +35,7 @@ dependencies:
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.9
   file_picker:
-    git: "https://github.com/sumitsharansatsangi/flutter_file_picker.git"  
+    git: "https://github.com/kumsumit/flutter_file_picker.git"  
   archive: ^4.0.9
   flutter_quill: 
     git: https://github.com/sumitsharansatsangi/flutter-quill.git
@@ -108,3 +108,4 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+

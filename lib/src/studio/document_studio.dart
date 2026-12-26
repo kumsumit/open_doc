@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 
@@ -752,11 +753,10 @@ class _DocumentStudioState extends State<DocumentStudio> {
       final savePath = await FilePicker.saveFile(
         dialogTitle: 'Save $ext file',
         fileName: '$title.$ext',
-        bytes: Uint8List.fromList(content.codeUnits),
+        bytes: utf8.encode(content),
       );
       if (savePath != null) {
-        await File(savePath).writeAsString(content);
-        _showSnack('Saved to $savePath');
+        _showSnack('Saved to ${_describeSaved(savePath)}');
       }
     } catch (e) {
       _showSnack('Export failed: $e');
@@ -773,9 +773,8 @@ class _DocumentStudioState extends State<DocumentStudio> {
           bytes: bytes,
         );
         if (savePath != null) {
-          await File(savePath).writeAsBytes(bytes);
-          _logAudit('Export DOCX', detail: savePath);
-          _showSnack('Saved visual DOCX to $savePath');
+          _logAudit('Export DOCX', detail: _describeSaved(savePath));
+          _showSnack('Saved visual DOCX to ${_describeSaved(savePath)}');
         }
         return;
       }
@@ -789,8 +788,7 @@ class _DocumentStudioState extends State<DocumentStudio> {
           bytes: _sourcePackageBytes!,
         );
         if (savePath != null) {
-          await File(savePath).writeAsBytes(_sourcePackageBytes!);
-          _showSnack('Saved original styled DOCX to $savePath');
+          _showSnack('Saved original styled DOCX to ${_describeSaved(savePath)}');
         }
         return;
       }
@@ -801,8 +799,7 @@ class _DocumentStudioState extends State<DocumentStudio> {
         bytes: bytes,
       );
       if (savePath != null) {
-        await File(savePath).writeAsBytes(bytes);
-        _showSnack('Saved DOCX to $savePath');
+        _showSnack('Saved DOCX to ${_describeSaved(savePath)}');
       }
     } catch (e) {
       _showSnack('DOCX export failed: $e');
@@ -1034,9 +1031,8 @@ class _DocumentStudioState extends State<DocumentStudio> {
         bytes: bytes,
       );
       if (savePath != null) {
-        await File(savePath).writeAsBytes(bytes);
-        _logAudit('Export EPUB', detail: savePath);
-        _showSnack('Saved EPUB to $savePath');
+        _logAudit('Export EPUB', detail: _describeSaved(savePath));
+        _showSnack('Saved EPUB to ${_describeSaved(savePath)}');
       }
     } catch (e) {
       _showSnack('EPUB export failed: $e');
@@ -1473,8 +1469,7 @@ class _DocumentStudioState extends State<DocumentStudio> {
         bytes: bytes,
       );
       if (savePath != null) {
-        await File(savePath).writeAsBytes(bytes);
-        _showSnack('Saved PDF to $savePath');
+        _showSnack('Saved PDF to ${_describeSaved(savePath)}');
       }
     } catch (e) {
       _showSnack('PDF export failed: $e');
@@ -1490,8 +1485,7 @@ class _DocumentStudioState extends State<DocumentStudio> {
         bytes: bytes,
       );
       if (savePath != null) {
-        await File(savePath).writeAsBytes(bytes);
-        _showSnack('Saved HTML to $savePath');
+        _showSnack('Saved HTML to ${_describeSaved(savePath)}');
       }
     } catch (e) {
       _showSnack('HTML export failed: $e');
@@ -1507,8 +1501,7 @@ class _DocumentStudioState extends State<DocumentStudio> {
         bytes: bytes,
       );
       if (savePath != null) {
-        await File(savePath).writeAsBytes(bytes);
-        _showSnack('Saved Open Doc to $savePath');
+        _showSnack('Saved Open Doc to ${_describeSaved(savePath)}');
       }
     } catch (e) {
       _showSnack('Open Doc export failed: $e');
@@ -4672,28 +4665,23 @@ class _DocumentStudioState extends State<DocumentStudio> {
     _showSnack('A working copy is ready.');
   }
 
-  Future<Uint8List?> _readPickedFileBytes(PlatformFile picked) async {
-    final bytes = picked.bytes;
-    if (bytes != null) {
-      return bytes;
-    }
+  String _describeSaved(Uri saved) =>
+      saved.scheme == 'file' ? saved.toFilePath() : saved.toString();
 
-    final path = picked.path;
-    if (path == null || path.isEmpty) {
+  Future<Uint8List?> _readPickedFileBytes(PlatformFile picked) async {
+    try {
+      return await picked.readAsBytes();
+    } catch (_) {
       return null;
     }
-
-    return File(path).readAsBytes();
   }
 
   Future<void> _pickAndInsertMedia(MediaType type) async {
     try {
-      final result = await FilePicker.pickFiles(
+      final picked = await FilePicker.pickFile(
         type: FileType.custom,
         allowedExtensions: type.allowedExtensions,
-        withData: true,
       );
-      final picked = result?.files.single;
       if (picked == null) {
         return;
       }
@@ -4731,12 +4719,10 @@ class _DocumentStudioState extends State<DocumentStudio> {
 
   Future<void> _pickAndImportFont() async {
     try {
-      final result = await FilePicker.pickFiles(
+      final picked = await FilePicker.pickFile(
         type: FileType.custom,
         allowedExtensions: const ['ttf', 'otf'],
-        withData: true,
       );
-      final picked = result?.files.single;
       if (picked == null) {
         return;
       }
@@ -5011,7 +4997,7 @@ class _DocumentStudioState extends State<DocumentStudio> {
   Future<void> _pickAndImportFile() async {
     String? pickedName;
     try {
-      final result = await FilePicker.pickFiles(
+      final picked = await FilePicker.pickFile(
         type: FileType.custom,
         allowedExtensions: const [
           'docx',
@@ -5026,9 +5012,7 @@ class _DocumentStudioState extends State<DocumentStudio> {
           'csv',
           'odoc',
         ],
-        withData: true,
       );
-      final picked = result?.files.single;
       if (picked == null) {
         return;
       }
